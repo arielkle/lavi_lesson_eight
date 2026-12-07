@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>בונים פעילות חקר</title>
+<meta name="description" content="שיעור 8, יחידה 3: בונים פעילות חקר מבוססת מקורות ובינה מלאכותית לתחנה במסלול, עם בדיקת מקורות, השוואה, אימות טענת AI ותיעוד ראיות.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&display=swap">
+<style>
+/* VOICE: the same course notebook, unit 3 in warm amber
+   IDEA: ask, find, compare, get help, verify, conclude; the teacher designs a research task where students check before they conclude
+   PICTURE: the six-move research cycle, source cards with their four checks, and the students' evidence table built live
+   COLOUR and TYPE: warm amber accent on warm neutrals; "missing" in brick rose; Frank Ruhl Libre headings, Assistant body
+   LAYOUT: header, step rail, one step card at a time with briefing above the work, sticky prev/next bar */
+
+:root{
+  --bg:#f6f1ec; --surface:#ffffff; --sunk:#faf6f2; --ink:#2b1d12; --muted:#6b5747; --line:#ebdfd4; --line-strong:#d9c7b8;
+  --accent:#b4530f; --accent-ink:#ffffff; --accent-soft:#fbeadb;
+  --warn:#a3324a; --warn-soft:#fbe6e9; --good:#2f7a3a; --help:#1a6dbd;
+  --shadow:0 1px 2px rgba(43,29,18,.05),0 10px 30px rgba(43,29,18,.07);
+  --display:"Frank Ruhl Libre","David Libre",Georgia,serif;
+  --body:"Assistant","Arial Hebrew",Arial,sans-serif;
+  --r:16px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1a120c; --surface:#241911; --sunk:#2d2017; --ink:#f2e7dc; --muted:#b9a593; --line:#3d2c20; --line-strong:#554031;
+  --accent:#f0a35a; --accent-ink:#1a120c; --accent-soft:#3d2614;
+  --warn:#ff8a9c; --warn-soft:#3a1f25; --good:#7fd38f; --help:#5aaef5;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1a120c; --surface:#241911; --sunk:#2d2017; --ink:#f2e7dc; --muted:#b9a593; --line:#3d2c20; --line-strong:#554031;
+  --accent:#f0a35a; --accent-ink:#1a120c; --accent-soft:#3d2614;
+  --warn:#ff8a9c; --warn-soft:#3a1f25; --good:#7fd38f; --help:#5aaef5;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25); color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+h1,h2,h3{text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1020px;margin:0 auto;padding-block:max(22px,env(safe-area-inset-top,0px)) 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+.unit{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:3px 12px}
+.course{font-size:13px;font-weight:700;color:var(--muted);margin-top:8px}
+.course b{color:var(--accent)}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(28px,4.6vw,44px);line-height:1.18;margin:4px 0 6px}
+.sub{font-size:clamp(16px,2vw,19px);color:var(--muted);max-width:68ch}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--muted)}
+.facts span{display:inline-flex;align-items:center;gap:6px}
+.facts span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line-strong)}
+.facts span:first-child::before{display:none}
+
+/* stepper */
+.steps{list-style:none;margin:22px 0 14px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.step{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:transparent;padding:10px 4px 8px;border-top:4px solid var(--line);text-align:right;color:var(--muted);border-radius:0}
+.step .n{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.step .t{font-size:14px;font-weight:700;line-height:1.25}
+.step.done{border-top-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.step.current{border-top-color:var(--accent);color:var(--ink)}
+.step.current .n{color:var(--accent)}
+.step:hover:not(.current){color:var(--ink)}
+.step-now{display:none;font-size:14px;font-weight:700;margin:-6px 0 12px}
+
+/* screen */
+.screen{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:28px clamp(18px,4vw,40px) 30px}
+.kicker{font-size:13px;font-weight:700;color:var(--muted)}
+.kicker b{color:var(--accent)}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(25px,3.4vw,33px);line-height:1.25;margin:6px 0 4px}
+.lead{color:var(--muted);max-width:70ch}
+h3{font-size:18px;margin:0}
+.stack{display:flex;flex-direction:column;gap:18px}
+.block{display:flex;flex-direction:column;gap:8px}
+.qhead{font-weight:800;font-size:17px}
+.hint{font-size:14px;color:var(--muted)}
+.aside{font-size:15px;color:var(--muted);background:var(--sunk);border-radius:12px;padding:12px 16px}
+.warnbox{font-size:15px;background:var(--warn-soft);border-radius:12px;padding:12px 16px}
+.divider{height:1px;background:var(--line);border:0;margin:4px 0}
+.lbl{font-weight:700;font-size:15.5px}
+textarea,input[type=text],input[type=url],select{width:100%;border:1.5px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:9px 12px;font-size:16px}
+textarea{resize:vertical;min-height:80px}
+.btn{border-radius:10px;padding:9px 16px;font-weight:700;border:1.5px solid var(--line-strong);background:var(--surface);display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.small{font-size:14px;padding:6px 12px;min-height:38px}
+.btn:hover:not(:disabled){filter:brightness(1.05)}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fb{font-size:14.5px;color:var(--muted)}
+.fb b{color:var(--good)}
+.fb b.diff{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* briefing */
+.brief{border:1.5px dashed color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-radius:16px;padding:18px clamp(14px,3vw,22px);display:flex;flex-direction:column;gap:14px}
+.brief-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brief-tag{font-size:12.5px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 11px}
+.brief-head h3{font-family:var(--display);font-size:22px}
+.brief-done{font-size:13px;font-weight:700;color:var(--good)}
+.nowyou{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;color:var(--accent)}
+.nowyou::after{content:"";flex:1;height:2px;background:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.thesis{border-inline-start:4px solid var(--accent);padding:2px 16px 2px 0;display:flex;flex-direction:column;gap:4px}
+.thesis strong{font-family:var(--display);font-size:clamp(18px,2.4vw,21px);line-height:1.45}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.card b.t{font-size:13px;font-weight:800;color:var(--muted)}
+.card p{font-size:15.5px}
+
+/* choices */
+.mc{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 16px}
+.mc .sit{font-weight:800}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{border:1.5px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:9px 14px;text-align:right;font-size:15.5px;min-height:44px}
+.opt:hover{border-color:var(--accent)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.sort{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.sort-row{display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sort-row:last-child{border-bottom:0}
+.sort-top{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center}
+.sort-top span{font-size:16px;font-weight:600}
+.seg{display:inline-flex;border:1.5px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:8px 14px;font-size:14px;font-weight:700;color:var(--muted);border-inline-start:1px solid var(--line);min-height:40px}
+.seg button:first-child{border-inline-start:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px;min-height:40px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.checks{display:flex;flex-direction:column;gap:6px}
+.checkrow{display:flex;align-items:flex-start;gap:10px;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;text-align:right;font-size:15.5px;min-height:44px;width:100%}
+.checkrow .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line-strong);display:grid;place-items:center;flex:0 0 auto;color:transparent;font-size:13px;font-weight:900;margin-top:2px}
+.checkrow[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:var(--accent-soft)}
+.checkrow[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.checkrow .missing{display:block;font-size:13px;font-weight:700;color:var(--warn);margin-top:2px}
+.ready-count{font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+
+/* classroom mock */
+.cls{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.cls-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:2px solid var(--accent)}
+.cls-top b{font-size:19px;font-family:var(--display)}
+.cls-top small{margin-inline-start:auto;font-size:12.5px;color:var(--muted);font-weight:700}
+.cls-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.cls-item:last-child{border-bottom:0}
+.ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.ico.asg{background:var(--accent);color:var(--accent-ink)}
+.ico.hlp{background:color-mix(in srgb,var(--help) 18%,var(--surface));color:var(--help)}
+.ico svg{width:18px;height:18px}
+.cls-item b{font-size:15.5px;display:block}
+.cls-item small{font-size:13px;color:var(--muted)}
+.cls-item .ty{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.cls-item.messy .ico{background:var(--sunk);color:var(--muted)}
+.cls-note{padding:10px 16px;font-size:14px;color:var(--muted);background:var(--sunk)}
+
+/* stations editor */
+.st{border:1.5px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:14px;overflow:hidden}
+.st.help{border-color:color-mix(in srgb,var(--help) 40%,var(--line))}
+.st summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.st.help summary{background:color-mix(in srgb,var(--help) 8%,var(--surface))}
+.st summary::-webkit-details-marker{display:none}
+.st summary .num{min-width:38px;height:30px;padding:0 8px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:14px;font-variant-numeric:tabular-nums}
+.st.help summary .num{background:var(--help);color:var(--surface)}
+.st summary b{flex:1;font-size:16px}
+.st summary .state{font-size:12.5px;font-weight:800;color:var(--muted)}
+.st summary .state.ok{color:var(--good)}
+.st summary::after{content:"▾";color:var(--muted);font-weight:900}
+.st[open] summary::after{content:"▴"}
+.st-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.st-body .grid2{gap:10px}
+.st-body textarea{min-height:60px;font-size:15.5px}
+.q5{font-size:14.5px;font-weight:800}
+.todo{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.todo input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* build list */
+.build{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:b}
+.build li{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface)}
+.build li.done{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.build .tick{width:26px;height:26px;border-radius:7px;border:2px solid var(--line-strong);background:var(--surface);display:grid;place-items:center;color:transparent;font-weight:900;font-size:13px;margin-top:2px}
+.build li.done .tick{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.build .txt{display:flex;flex-direction:column;gap:6px}
+.build .txt b{font-size:15.5px}
+
+/* order exercise */
+.order-pool,.order-seq{display:flex;flex-wrap:wrap;gap:8px;min-height:46px}
+.order-seq{border:1.5px dashed var(--line-strong);border-radius:12px;padding:8px}
+.order-seq .chip{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.order-seq .chip i{font-style:normal;font-weight:900;color:var(--accent);margin-inline-end:6px}
+
+/* prompt */
+.promptbox{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.7;white-space:pre-wrap;max-height:300px;overflow:auto}
+
+/* product */
+.howto{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.howto li{display:flex;gap:12px;align-items:flex-start;background:var(--accent-soft);border-radius:12px;padding:12px 16px;font-size:16px}
+.howto .hn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:800;flex:0 0 auto}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.pt{width:100%;border-collapse:collapse;font-size:14.5px;min-width:600px}
+table.pt th,table.pt td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+table.pt thead th{background:var(--sunk);font-size:13px;color:var(--muted)}
+table.pt tr:last-child td{border-bottom:0}
+table.pt td:first-child{font-weight:800;white-space:nowrap}
+.copied{background:var(--accent-soft);border-inline-start:4px solid var(--good);border-radius:10px;padding:12px 16px;font-size:16px}
+.copied b{color:var(--good)}
+.must{border-inline-start:4px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px 16px;font-size:15.5px}
+.must b{color:var(--accent)}
+.fallback{width:100%;min-height:150px;font-size:13px;background:var(--sunk)}
+
+/* lists */
+.list{display:flex;flex-direction:column;gap:8px}
+.lrow{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,1.6fr) auto;gap:8px;align-items:center}
+.lrow.two{grid-template-columns:auto 1fr auto}
+.no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:14px}
+.del{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:2px 8px;min-height:40px}
+
+/* nav */
+.nav{position:sticky;bottom:0;margin-top:14px;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;z-index:5}
+.nav .grp{display:flex;gap:8px}
+.foot{font-size:12.5px;color:var(--muted);margin-top:8px}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:820px){
+  .lrow{grid-template-columns:auto 1fr auto}
+  .lrow .doing{grid-column:2 / 3}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .step .t{display:none}
+  .step{align-items:center}
+  .step-now{display:block}
+  .screen{padding-top:22px}
+  .sort-top{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .cls-item{grid-template-columns:auto 1fr}
+  .cls-item .ty{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.product{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.ph-head{padding:14px 18px;border-bottom:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.ph-head h3{font-family:var(--display);font-size:clamp(19px,2.6vw,23px)}
+.psec{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.psec:last-child{border-bottom:0}
+.psec h4{font-size:15px;font-weight:800;color:var(--accent)}
+.psec ul{padding-inline-start:20px;display:flex;flex-direction:column;gap:3px}
+.psec p{white-space:pre-line}
+.miss{color:var(--warn);font-weight:700;font-size:14.5px}
+.jump{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+
+.must{border-inline-start:4px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px 16px;font-size:15.5px}
+.must b{color:var(--accent)}
+.cycle6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mv{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:12px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
+.mv .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:14px}
+.mv b{font-size:15px}
+.mv span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.src{border:1.5px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:14px;overflow:hidden}
+.src-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.src-head .tag{font-weight:900;color:var(--accent-ink);background:var(--accent);border-radius:8px;padding:2px 10px;font-size:14px;white-space:nowrap}
+.src-head input{font-weight:800;background:var(--surface);flex:1;min-width:0;width:auto}
+.src-head .tag{flex:none}
+.src-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.src-body textarea{min-height:56px;font-size:15.5px}
+.src-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.excerpt{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-family:var(--display);font-size:18px;line-height:1.6}
+.excerpt small{display:block;font-family:var(--body);font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.qcheck{font-size:14.5px;font-weight:700}
+.qcheck.ok{color:var(--good)}
+.qcheck.diff{color:var(--warn)}
+.evid{width:100%;border-collapse:collapse;font-size:14.5px;min-width:620px}
+.evid th,.evid td{border:1px solid var(--line);padding:6px 8px;text-align:right;vertical-align:top}
+.evid th{background:var(--sunk);font-size:13px;color:var(--muted)}
+.evid input{border:1px solid transparent;background:transparent;padding:4px 6px;font-size:14.5px;width:100%}
+.evid input:focus{border-color:var(--line-strong);background:var(--surface)}
+.golden{background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:14px 18px;font-family:var(--display);font-size:clamp(17px,2.3vw,20px);line-height:1.5}
+.verd{display:flex;flex-wrap:wrap;gap:6px}
+.verd span{border:1.5px solid var(--line-strong);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;background:var(--surface)}
+@media (max-width:820px){.cycle6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.cycle6{grid-template-columns:repeat(2,minmax(0,1fr))}.src-checks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="unit">יחידה 3 · מפתחים: בונים סביבת למידה עצמאית ב־Google Classroom</span>
+  <p class="course"><b>שיעור 8 · חוקרים, מצליבים, מאמתים</b></p>
+  <h1>בונים פעילות חקר</h1>
+  <p class="sub">בשיעור 7 הקמתם את שלד המסלול. היום תבנו פעילות חקר לאחת התחנות: התלמידים ישוו בין מקורות, יבדקו טענה של בינה מלאכותית ויסיקו מסקנה מנומקת בעצמם. כל שלב נפתח בתדרוך קצר.</p>
+  <div class="facts"><span>כ־35 דקות</span><span>5 שלבים</span><span>תוצר: פעילות החקר שפיתחתי</span><span>העבודה נשמרת בדפדפן</span></div>
+</header>
+
+<nav aria-label="שלבי השיעור">
+  <ol class="steps">
+    <li><button class="step" data-go="0"><span class="n">1 · 6 ד׳</span><span class="t">שאלת חקר</span></button></li>
+    <li><button class="step" data-go="1"><span class="n">2 · 7 ד׳</span><span class="t">בוחרים מקורות</span></button></li>
+    <li><button class="step" data-go="2"><span class="n">3 · 9 ד׳</span><span class="t">השוואה ובדיקת טענה</span></button></li>
+    <li><button class="step" data-go="3"><span class="n">4 · 6 ד׳</span><span class="t">תיעוד ראיות ומסקנה</span></button></li>
+    <li><button class="step" data-go="4"><span class="n">5 · 7 ד׳</span><span class="t">בודקים ומגישים</span></button></li>
+  </ol>
+  <p class="step-now" id="stepNow"></p>
+</nav>
+
+<main>
+<!-- ============ STEP 1 ============ -->
+<section class="screen" data-screen="0" aria-labelledby="h0" hidden>
+ <div class="stack">
+  <div><p class="kicker"><b>שלב 1</b> · 6 דקות</p><h2 id="h0">בוחרים תחנה ומנסחים שאלת חקר</h2></div>
+
+  <div class="brief">
+   <div class="brief-head"><span class="brief-tag">תדרוך · 2 דקות</span><h3>תשובה משכנעת היא תשובה נכונה?</h3><span class="brief-done" id="openDone" hidden>✓ הושלם</span></div>
+   <p>תלמידת כיתה י׳ חוקרת תופעה חברתית. היא שואלת כלי בינה מלאכותית ומקבלת תשובה מפורטת ומנוסחת היטב, עם נתונים, הסברים ומסקנה ברורה. התלמידה אומרת: ״התשובה נראית מקצועית מאוד. אני יכולה להסתמך עליה בעבודת החקר שלי.״</p>
+   <div class="mc"><p class="sit" id="openQ">מה נכון להציע לתלמידה לעשות?</p><div class="opts" id="openOpts" role="group" aria-labelledby="openQ"></div><p class="fb" id="openFb" hidden aria-live="polite"></p></div>
+   <div class="thesis" id="openThesis" hidden><strong>חוקר עצמאי לא מסתפק בשאלה ״מה התשובה?״. הוא שואל גם: על מה היא מבוססת, איך אני יודע, ומה עוד צריך לבדוק?</strong></div>
+   <div class="cycle6" id="cycle6" aria-label="מעגל החקר העצמאי"></div>
+   <p class="hint">המסלול גמיש: כשמתגלה פער או סתירה, חוזרים למקורות, משפרים את השאלה ובודקים שוב.</p>
+  </div>
+
+  <p class="nowyou">עכשיו אתם</p>
+  <div class="block">
+   <label class="lbl" for="pasted">הדביקו את ההגשה משיעור 7</label>
+   <p class="must"><b>חשוב:</b> הדביקו כאן את הטקסט שהעתקתם בכפתור ״העתקת ההגשה״ באפליקציה של שיעור 7, והגשתם ב־Classroom במשימה ״הכיתה העצמאית שבניתי״. המילוי האוטומטי מזהה רק את הטקסט הזה. טקסט אחר, למשל תשובה של בינה מלאכותית, לא יזוהה.</p>
+   <p class="hint">פתחו את ההגשה שלכם ב־Classroom, העתיקו את כל הטקסט, הדביקו אותו כאן ולחצו ״מילוי אוטומטי״. אפשר גם למלא או לתקן את השדות שלמטה ידנית.</p>
+   <textarea id="pasted" maxlength="12000" style="min-height:100px" placeholder="הכיתה העצמאית שבניתי…"></textarea>
+   <div class="row-btns"><button class="btn primary small" id="parseBtn">מילוי אוטומטי מהטקסט</button><button class="btn small" id="exampleBtn">אין לי מסלול: טעינת הדוגמה מהיסטוריה</button></div>
+   <p class="fb" id="parseFb" hidden aria-live="polite"></p>
+  </div>
+  <hr class="divider">
+  <div class="grid2">
+   <div class="block"><label class="lbl" for="subject">תחום דעת</label><input type="text" id="subject" maxlength="60" placeholder="לדוגמה: היסטוריה"></div>
+   <div class="block"><span class="lbl" id="gradeQ">שכבת גיל</span><div class="chips" id="grade" role="group" aria-labelledby="gradeQ"></div></div>
+  </div>
+  <div class="block"><label class="lbl" for="topic">נושא המסלול</label><input type="text" id="topic" maxlength="140" placeholder="לדוגמה: המהפכה התעשייתית והשפעותיה על החברה"></div>
+  <div class="block"><label class="lbl" for="goal">מטרת הלמידה</label><textarea id="goal" maxlength="400" style="min-height:60px" placeholder="לדוגמה: התלמידים יסבירו השפעות חברתיות של המהפכה התעשייתית ויבססו את מסקנותיהם על עדויות היסטוריות."></textarea></div>
+  <div class="block">
+   <label class="lbl" for="station">באיזו תחנה במסלול תשולב פעילות החקר?</label>
+   <div class="chips" id="stationChips" aria-label="התחנות מהמסלול שלכם"></div>
+   <input type="text" id="station" maxlength="120" placeholder="לדוגמה: 02 | חוקרים – בוחנים עדויות">
+  </div>
+  <div class="block">
+   <label class="lbl" for="rq">שאלת החקר</label>
+   <textarea id="rq" maxlength="300" style="min-height:60px" placeholder="לדוגמה: כיצד השפיעה המהפכה התעשייתית על תנאי החיים והעבודה של העובדים?"></textarea>
+   <p class="qcheck" id="rqCheck" aria-live="polite"></p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ STEP 2 ============ -->
+<section class="screen" data-screen="1" aria-labelledby="h1x" hidden>
+ <div class="stack">
+  <div><p class="kicker"><b>שלב 2</b> · 7 דקות</p><h2 id="h1x">בוחרים שני מקורות לפחות</h2></div>
+
+  <div class="brief">
+   <div class="brief-head"><span class="brief-tag">תדרוך · 2 דקות</span><h3>מה הופך מקור למקור מהימן?</h3><span class="brief-done" id="srcDone" hidden>✓ הושלם</span></div>
+   <p>ארבע שאלות לבדיקת מקור: <b>מי פרסם אותו?</b> <b>מתי ובאיזה הקשר?</b> <b>על אילו ראיות הוא מתבסס?</b> <b>עד כמה הוא מתאים לשאלת החקר?</b></p>
+   <div class="mc"><p class="sit" id="srcQ">שאלת החקר: ״כיצד השפיעה המהפכה התעשייתית על תנאי החיים והעבודה של העובדים?״ איזה מקור מתאים ביותר?</p><div class="opts" id="srcOpts" role="group" aria-labelledby="srcQ"></div><p class="fb" id="srcFb" hidden aria-live="polite"></p></div>
+  </div>
+
+  <p class="nowyou">עכשיו אתם</p>
+  <p class="warnbox">בדקו את המקורות בעצמכם. אם בינה מלאכותית הציעה מקור, ודאו שהוא באמת קיים ושכתוב בו מה שנטען. שימו לב לזכויות השימוש במקורות ולפרטיות התלמידים.</p>
+  <div class="stack" style="gap:12px" id="sources"></div>
+  <div class="row-btns"><button class="btn small" id="addSrc">+ הוספת מקור</button><span class="hint">שניים לפחות, ארבעה לכל היותר.</span></div>
+  <div class="block">
+   <span class="lbl" id="indepQ">האם המקורות בלתי תלויים זה בזה, או שהם מסתמכים על אותו מידע?</span>
+   <div class="chips" id="indep" role="group" aria-labelledby="indepQ"></div>
+   <p class="hint">שני מקורות שמעתיקים מאותו מקור ראשוני הם בפועל מקור אחד.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ STEP 3 ============ -->
+<section class="screen" data-screen="2" aria-labelledby="h2x" hidden>
+ <div class="stack">
+  <div><p class="kicker"><b>שלב 3</b> · 9 דקות</p><h2 id="h2x">שאלות השוואה ובדיקת טענה</h2></div>
+
+  <div class="brief">
+   <div class="brief-head"><span class="brief-tag">תדרוך · 4 דקות</span><h3>מידע, פרשנות ומסקנה</h3><span class="brief-done" id="sortDone" hidden>✓ הושלם</span></div>
+   <div class="excerpt"><small>קטע לתרגול (נוסח לצורך הלומדה, אינו ציטוט ממקור אמיתי)</small>לפי רישומי המפעל, הפועלים עבדו בין 12 ל־14 שעות ביום, שישה ימים בשבוע. בקיץ הוארך יום העבודה בשעה נוספת.</div>
+   <p class="qhead" id="sortQ">לפניכם חמישה משפטים על הקטע. סמנו לגבי כל משפט: האם הוא מידע מהמקור, פרשנות או מסקנה מבוססת?</p>
+   <div class="sort" id="sort" role="group" aria-labelledby="sortQ"></div>
+   <hr class="divider">
+   <div class="brief-head"><h3>מדוע מצליבים מקורות?</h3><span class="brief-done" id="crossDone" hidden>✓ הושלם</span></div>
+   <div class="grid2">
+    <div class="card"><b class="t">עדות א׳</b><p>פועלת מתארת יום עבודה של 13 שעות במפעל טקסטיל.</p></div>
+    <div class="card"><b class="t">עדות ב׳</b><p>מפקח מתאר במפעל אחר יום עבודה של 12 שעות, ומציין שילדים עבדו לצד מבוגרים.</p></div>
+   </div>
+   <p class="qhead" id="crossQ">סמנו לגבי כל טענה: האם היא נתמכת בשתי העדויות, רק באחת, או דורשת בדיקה נוספת?</p>
+   <div class="sort" id="cross" role="group" aria-labelledby="crossQ"></div>
+  </div>
+
+  <p class="nowyou">עכשיו אתם</p>
+  <div class="block">
+   <h3>א. בקשו מהבינה הצעה לפעילות (לא חובה)</h3>
+   <p class="hint">הפרומפט כולל את שאלת החקר ואת המקורות שבחרתם. בחנו את ההצעה לפני שתעתיקו ממנה.</p>
+   <div class="promptbox" id="promptBox" tabindex="0" aria-label="הפרומפט לתכנון פעילות החקר"></div>
+   <div class="row-btns"><button class="btn primary" id="copyPrompt">העתקת הפרומפט</button><span class="hint" id="missingNote"></span></div>
+  </div>
+  <div class="block">
+   <h3>ב. שלב 1 בפעילות: מה התלמידים מחפשים בכל מקור?</h3>
+   <textarea id="identify" maxlength="700" placeholder="לדוגמה: קראו את שני המקורות. בכל מקור סמנו תיאור של שעות העבודה, תנאי העבודה או השכר."></textarea>
+  </div>
+  <div class="block">
+   <h3>ג. שלב 2 בפעילות: שאלות להשוואת המקורות</h3>
+   <div class="list" id="cmpList"></div>
+   <div class="row-btns"><button class="btn small" id="addCmp">+ הוספת שאלה</button></div>
+  </div>
+  <div class="block">
+   <h3>ד. שלב 3 בפעילות: בודקים טענה של AI</h3>
+   <div class="grid2">
+    <div class="block"><label class="lbl" for="aiTool">באיזה כלי התלמידים ישתמשו?</label><input type="text" id="aiTool" maxlength="120" placeholder="לדוגמה: NotebookLM, אם הוא מאושר במוסד, או כלי AI מאושר אחר"></div>
+    <div class="block"><label class="lbl" for="aiAsk">מה התלמידים ישאלו את הכלי?</label><input type="text" id="aiAsk" maxlength="200" placeholder="לדוגמה: מה היו ההשפעות של המהפכה התעשייתית על העובדים?"></div>
+   </div>
+   <label class="lbl" for="claim">טענה לדוגמה לתרגול הבדיקה</label>
+   <input type="text" id="claim" maxlength="240" placeholder="לדוגמה: ״המהפכה התעשייתית הביאה לשיפור מיידי בתנאי העבודה של כלל העובדים.״">
+   <p class="hint">התלמידים יבחרו טענה מתשובת הכלי, ויכריעו אם המקורות:</p>
+   <div class="verd"><span>תומכים בה</span><span>תומכים חלקית</span><span>סותרים אותה</span><span>לא מאפשרים להכריע</span></div>
+   <p class="hint">ואז ינמקו את ההכרעה בראיות מדויקות.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ STEP 4 ============ -->
+<section class="screen" data-screen="3" aria-labelledby="h3x" hidden>
+ <div class="stack">
+  <div><p class="kicker"><b>שלב 4</b> · 6 דקות</p><h2 id="h3x">מתכננים תיעוד ראיות ומסקנה</h2></div>
+
+  <div class="brief">
+   <div class="brief-head"><span class="brief-tag">תדרוך · 2 דקות</span><h3>איך נעזרים ב־AI במהלך החקר?</h3><span class="brief-done" id="aiDone" hidden>✓ הושלם</span></div>
+   <p>הבינה יכולה להציע שאלות, להשוות מידע, לעזור להבין מקור ולהעלות אפשרויות לפרשנות. כל טענה חשובה בודקים מול המקורות עצמם.</p>
+   <div class="mc"><p class="sit" id="aiQ">כלי AI כתב: ״המהפכה התעשייתית הביאה לשיפור מיידי בתנאי העבודה של כלל העובדים.״ איך נכון לבדוק את הטענה?</p><div class="opts" id="aiOpts" role="group" aria-labelledby="aiQ"></div><p class="fb" id="aiFb" hidden aria-live="polite"></p></div>
+   <p class="golden" id="golden" hidden>מקור אינו בהכרח ראיה מספקת. שתי תשובות דומות אינן בהכרח אימות. ותשובת AI אינה מחליפה בדיקה עצמאית.</p>
+  </div>
+
+  <p class="nowyou">עכשיו אתם</p>
+  <div class="block">
+   <h3>א. טבלת תיעוד הראיות של התלמיד</h3>
+   <p class="hint">התאימו את השורות ואת ההנחיות בתאים. התלמידים ימלאו את הטבלה ויגישו אותה לצד המסקנה.</p>
+   <div class="table-scroll"><table class="evid" id="evid"></table></div>
+   <div class="row-btns"><button class="btn small" id="addRow">+ הוספת שורה</button><button class="btn small" id="delRow">− הסרת השורה האחרונה</button></div>
+  </div>
+  <div class="block">
+   <label class="lbl" for="concl">ב. שלב 4 בפעילות: תבנית למסקנה מנומקת</label>
+   <textarea id="concl" maxlength="700" placeholder="לדוגמה: המסקנה שלי: … היא מתבססת על הראיות האלה: … מה עוד לא ניתן לקבוע מהמקורות: …"></textarea>
+  </div>
+  <div class="block">
+   <span class="lbl">ג. מדדי ההצלחה לתלמידים: ״בסיום החקר אוכל לומר…״</span>
+   <div class="list" id="critList"></div>
+   <div class="row-btns"><button class="btn small" id="addCrit">+ הוספת מדד</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ STEP 5 ============ -->
+<section class="screen" data-screen="4" aria-labelledby="h4x" hidden>
+ <div class="stack">
+  <div><p class="kicker"><b>שלב 5</b> · 7 דקות</p><h2 id="h4x">פעילות החקר שפיתחתי</h2>
+   <p class="lead">כך התלמידים יראו את הפעילות. כדי להגיש, בצעו שלושה צעדים:</p></div>
+  <ol class="howto">
+   <li><span class="hn">1</span><span><b>עברו על רשימת הבדיקה</b> שלמטה, והשלימו את מה שחסר.</span></li>
+   <li><span class="hn">2</span><span><b>לחצו על ״העתקת הפעילות״</b>, הדביקו במסמך Google Docs חדש (Ctrl+V), <b>והגישו במשימה ״פעילות החקר שפיתחתי״ ב־Classroom.</b> אפשר להדביק את אותה פעילות גם בתחנה שבחרתם במסלול.</span></li>
+   <li><span class="hn">3</span><span><b>כתבו את הרפלקציה</b> בתחתית העמוד, <b>לחצו על ״העתקת הרפלקציה״</b> והדביקו אותה בשאלת הרפלקציה ב־Classroom.</span></li>
+  </ol>
+  <p class="hint" style="margin-top:-6px">שימו לב: הכפתורים לא שולחים את העבודה. הם מעתיקים אותה, וההגשה עצמה נעשית ב־Classroom.</p>
+  <div class="block">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>האם פעילות החקר מוכנה?</h3><span class="ready-count" id="readyCount"></span></div>
+   <div class="checks" id="ready"></div>
+   <p class="aside">שני מקורות וטבלה לא מבטיחים חקר איכותי. ודאו שהשאלות מחייבות שימוש משמעותי בראיות, ולא רק העתקה של מידע.</p>
+  </div>
+  <div class="block"><label class="lbl" for="stationLink">קישור לכיתה או לתחנה ב־Classroom (לא חובה)</label><input type="url" id="stationLink" maxlength="400" dir="ltr" placeholder="https://classroom.google.com/…"></div>
+  <div class="product" id="product"></div>
+  <div class="row-btns"><button class="btn primary" id="copyProd">העתקת הפעילות</button><span class="hint">צעד 2 מתוך 3</span></div>
+  <p class="copied" id="copiedProd" hidden aria-live="polite"><b>✓ הפעילות הועתקה.</b> הדביקו אותה במסמך Google Docs חדש (Ctrl+V) והגישו במשימה ״פעילות החקר שפיתחתי״ ב־Classroom. אחר כך המשיכו לרפלקציה.</p>
+  <hr class="divider">
+  <div class="block">
+   <p class="qhead"><label for="reflection">מהו השינוי המשמעותי ביותר שביצעתי בפעילות החקר שלי כדי שהתלמידים לא יסתפקו בתשובות של הבינה המלאכותית, אלא יבדקו מקורות, יפעילו חשיבה ביקורתית ויסיקו מסקנות בעצמם?</label></p>
+   <textarea id="reflection" maxlength="900" style="min-height:120px" placeholder="אפשר להיעזר בטענת ה־AI ובטבלת הראיות שתכננתם."></textarea>
+  </div>
+  <div class="row-btns"><button class="btn primary" id="copyRefl">העתקת הרפלקציה</button><span class="hint">צעד 3 מתוך 3</span></div>
+  <p class="copied" id="copiedRefl" hidden aria-live="polite"><b>✓ הרפלקציה הועתקה.</b> הדביקו אותה בשאלת הרפלקציה ב־Classroom ולחצו שם על ״הגשה״.</p>
+  <textarea class="fallback" id="copyFallback" readonly hidden aria-label="טקסט להעתקה ידנית"></textarea>
+  <div class="thesis"><strong>הבינה המלאכותית יכולה לעזור למצוא קשרים, לשאול שאלות ולבחון טענות. האחריות להעריך מקורות, לאמת מידע ולהסיק מסקנות נשארת אצל הלומד.</strong></div>
+ </div>
+</section>
+</main>
+
+<div class="nav">
+ <div class="grp"><button class="btn" id="prev">→ הקודם</button><button class="btn primary" id="next">הבא ←</button></div>
+ <button class="btn quiet" id="reset">התחלה מחדש</button>
+</div>
+<p class="foot">יחידה 3 · שיעור 8 · חקר עצמאי מבוסס מקורות ו־AI · השתמשו רק בכלים המאושרים במוסד, ושמרו על פרטיות התלמידים ועל זכויות השימוש במקורות · לשימוש חינוכי</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tr=s=>String(s||'').trim();
+const KEY='hkr-shiur8-v1',N=5;
+const STEP_TITLES=['שאלת חקר','בוחרים מקורות','השוואה ובדיקת טענה','תיעוד ראיות ומסקנה','בודקים ומגישים'];
+
+/* briefing content */
+const OPEN=[
+ {t:'להשתמש בתשובה, משום שההסבר מפורט ומבוסס לכאורה.',ok:false,why:'ניסוח מקצועי ופירוט לא מעידים שהמידע נכון. בינה מלאכותית יכולה לכתוב בביטחון גם טעויות.'},
+ {t:'לבקש מכלי AI אחר לאשר את התשובה ולהסתפק בהסכמתם.',ok:false,why:'שני כלים יכולים לחזור על אותה טעות. הסכמה ביניהם היא לא אימות מול מקור.'},
+ {t:'לזהות טענות מרכזיות, לבדוק אותן מול מקורות מהימנים ולהבחין בין עובדות לפרשנות.',ok:true,why:'כך התלמידה משתמשת בתשובה כנקודת פתיחה, ובונה את החקר על ראיות.'},
+ {t:'לוותר לחלוטין על AI ולבצע את כל החקר ללא כלים דיגיטליים.',ok:false,why:'הכלי יכול לעזור בחקר. השאלה היא איך משתמשים בו, לא אם.'}
+];
+const CYCLE=[['שואלים','מנסחים שאלת חקר'],['מאתרים','בוחרים מקורות'],['משווים','מצליבים מידע ועדויות'],['נעזרים','מסתייעים ב־AI'],['מאמתים','בודקים טענות ומקורות'],['מסיקים','מנסחים מסקנה מנומקת']];
+const SRC=[
+ {t:'ערך באנציקלופדיה מקוונת מוכרת על המצאת מכונת הקיטור.',ok:false,why:'מקור מהימן, אבל לא מתאים לשאלה: הוא עוסק בטכנולוגיה, לא בתנאי החיים והעבודה. מקור יכול להיות מהימן ולא רלוונטי.'},
+ {t:'דו״ח של ועדת חקירה פרלמנטרית בבריטניה מהמאה ה־19 על העבודה במפעלים, הכולל עדויות של עובדים.',ok:true,why:'ידוע מי פרסם, מתי ובאיזה הקשר. הוא מבוסס על עדויות, ועוסק בדיוק בשאלת החקר.'},
+ {t:'פוסט בבלוג אישי על ״החיים הקשים בתקופת המהפכה״, בלי מקורות.',ok:false,why:'לא ידוע על מה הוא מתבסס, ואין דרך לבדוק את הטענות שבו.'}
+];
+const SORT_LBL=['מידע מהמקור','פרשנות','מסקנה מבוססת'];
+const SORT=[
+ {t:'לפי הקטע, הפועלים עבדו בין 12 ל־14 שעות ביום.',a:0,why:'זה כתוב במקור, כמעט מילה במילה.'},
+ {t:'בעלי המפעל לא התעניינו בבריאות העובדים.',a:1,why:'זו פרשנות על כוונות. הקטע לא אומר דבר על יחס בעלי המפעל לבריאות.'},
+ {t:'במפעל הזה, בתקופה שתועדה, ימי העבודה היו ארוכים בהרבה מיום עבודה מקובל היום.',a:2,why:'מסקנה שנשענת ישירות על המידע, ומציינת את גבולותיו: המפעל הזה והתקופה הזו.'},
+ {t:'בקיץ הוארך יום העבודה בשעה.',a:0,why:'גם זה כתוב במקור.'},
+ {t:'הפועלים עבדו שעות ארוכות כי לא הייתה להם ברירה כלכלית.',a:1,why:'הסבר אפשרי, אבל הוא לא מופיע בקטע. כדי לבסס אותו צריך ראיה נוספת.'}
+];
+const CROSS_LBL=['בשתיהן','רק באחת','דורשת בדיקה'];
+const CROSS=[
+ {t:'יום העבודה במפעלים האלה היה 12 שעות לפחות.',a:0,why:'שתי העדויות מתארות 12 שעות או יותר.'},
+ {t:'ילדים עבדו במפעלים.',a:1,why:'רק עדות ב׳ מזכירה ילדים. כדאי למצוא עוד ראיה.'},
+ {t:'כל המפעלים בבריטניה העסיקו ילדים.',a:2,why:'זו הכללה. שתי עדויות על שני מפעלים לא מספיקות לטענה על כל המפעלים.'}
+];
+const AICHK=[
+ {t:'לשאול את אותו כלי אם הוא בטוח בתשובה.',ok:false,why:'הכלי בודק את עצמו. זה לא אימות מול ראיה.'},
+ {t:'לבדוק במקורות אם הטענה נתמכת, נתמכת חלקית, נסתרת או שאי אפשר להכריע, ולנמק בראיות מדויקות.',ok:true,why:'זו בדיקה מול המקורות עצמם, עם הכרעה מנומקת. שימו לב גם למילים ״מיידי״ ו״כלל העובדים״: הן דורשות ראיות חזקות במיוחד.'},
+ {t:'לבקש מכלי AI אחר לאשר את הטענה.',ok:false,why:'שתי תשובות דומות אינן בהכרח אימות.'}
+];
+
+/* work content */
+const GRADES=['י׳','י״א','י״ב'];
+const SRC_Q=['ידוע מי פרסם אותו','ידוע מתי ובאיזה הקשר','הוא מתבסס על ראיות','הוא מתאים לשאלת החקר'];
+const INDEP=['כן, הם בלתי תלויים','לא, הם מסתמכים על אותו מידע','לא בטוח, צריך לבדוק'];
+const DEF_CMP=['איזו השפעה חברתית מתוארת בכל מקור?','במה המקורות דומים ובמה הם שונים?','איזו מסקנה אפשר לבסס על שניהם, ומה עדיין לא ניתן לקבוע?'];
+const EV_COLS=['הטענה שאני בודק','הראיה שמצאתי','המקור ומיקום הראיה','מה אפשר להסיק?'];
+const DEF_ROWS=[['טענה 1','ציטוט קצר או נתון','מקור א׳, עמוד או פסקה','הסבר במילים שלי'],['טענה 2','ציטוט קצר או נתון','מקור ב׳, עמוד או פסקה','הסבר במילים שלי'],['טענת ה־AI','ראיות תומכות או סותרות','אחד המקורות או שניהם','נתמכת / חלקית / נסתרת / אין די מידע']];
+const DEF_CRIT=['בדקתי לפחות שני מקורות והערכתי את התאמתם לשאלת החקר.','זיהיתי מידע וראיות בכל מקור.','השוויתי בין המקורות והסברתי מה ניתן ללמוד מהם.','בדקתי טענה של AI מול ראיות ולא הסתפקתי בתשובתו.','ניסחתי מסקנה מנומקת במילים שלי וציינתי על מה היא מתבססת.'];
+const blankSrc=()=>({title:'',who:'',when:'',link:'',what:'',q:{}});
+const EXAMPLE={subject:'היסטוריה',grade:0,topic:'המהפכה התעשייתית והשפעותיה על החברה',goal:'התלמידים יסבירו השפעות חברתיות של המהפכה התעשייתית ויבססו את מסקנותיהם על עדויות היסטוריות.',
+ station:'02 | חוקרים – בוחנים עדויות',rq:'כיצד השפיעה המהפכה התעשייתית על תנאי החיים והעבודה של העובדים?',
+ sources:[{title:'להשלמה: עדות היסטורית מאומתת על חיי העובדים',who:'',when:'',link:'',what:'עדות המתארת את חיי העובדים בתקופה הנחקרת.',q:{}},{title:'להשלמה: מקור היסטורי או מחקרי נוסף',who:'',when:'',link:'',what:'מידע על תנאי העבודה או על השינויים החברתיים.',q:{}}],
+ identify:'קראו את שני המקורות. בכל מקור סמנו תיאור של שעות העבודה, תנאי העבודה או השכר.',aiAsk:'מה היו ההשפעות של המהפכה התעשייתית על העובדים?',claim:'המהפכה התעשייתית הביאה לשיפור מיידי בתנאי העבודה של כלל העובדים.',
+ concl:'המסקנה שלי: …\nהיא מתבססת על הראיות האלה: …\nמה עוד לא ניתן לקבוע מהמקורות שבדקתי: …'};
+
+function fresh(){return {step:0,visited:[true,false,false,false,false],open:null,src:null,sort:{},cross:{},aichk:null,
+ pasted:'',subject:'',grade:null,topic:'',goal:'',stations:[],station:'',rq:'',
+ sources:[blankSrc(),blankSrc()],indep:null,identify:'',cmp:DEF_CMP.slice(),aiTool:'',aiAsk:'',claim:'',
+ rows:DEF_ROWS.map(r=>r.slice()),concl:'',crits:DEF_CRIT.slice(),ready:{},stationLink:'',reflection:''}}
+let S=fresh();
+function sane(){const f=fresh();
+ if(!Array.isArray(S.visited)||S.visited.length!==N)S.visited=f.visited;
+ ['sort','cross','ready'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});
+ if(!Array.isArray(S.stations))S.stations=[];S.stations=S.stations.slice(0,8).map(String);
+ if(!Array.isArray(S.sources)||S.sources.length<2)S.sources=f.sources;
+ S.sources=S.sources.slice(0,4).map(s=>({title:String(s&&s.title||''),who:String(s&&s.who||''),when:String(s&&s.when||''),link:String(s&&s.link||''),what:String(s&&s.what||''),q:(s&&s.q&&typeof s.q==='object')?s.q:{}}));
+ ['cmp','crits'].forEach(k=>{if(!Array.isArray(S[k])||!S[k].length)S[k]=f[k];S[k]=S[k].slice(0,8).map(x=>String(x||''))});
+ if(!Array.isArray(S.rows)||!S.rows.length)S.rows=f.rows;S.rows=S.rows.slice(0,8).map(r=>[0,1,2,3].map(i=>String((r&&r[i])||'')));
+ S.step=Math.max(0,Math.min(N-1,+S.step||0));if(!(S.grade>=0&&S.grade<3))S.grade=null;if(!(S.indep>=0&&S.indep<3))S.indep=null}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object'){S=Object.assign(fresh(),d);sane()}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)&&o[k]!=null;
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+
+/* copy */
+function fallbackCopy(txt){
+ if(S.step===4){const fb=$('#copyFallback');fb.hidden=false;fb.value=txt;fb.focus();fb.select();toast('סמנו את הטקסט בתיבה והעתיקו ידנית');return false}
+ const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'הועתק':'ההעתקה נחסמה. סמנו את הטקסט ידנית');return ok}
+function copyText(txt,msg,done){try{navigator.clipboard.writeText(txt).then(()=>{toast(msg);if(done)done()},()=>{if(fallbackCopy(txt)&&done)done()})}catch(e){if(fallbackCopy(txt)&&done)done()}}
+function copyRich(html,txt,msg,done){
+ try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+  navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]).then(()=>{toast(msg);if(done)done()},()=>copyText(txt,msg,done));return}}catch(e){}
+ copyText(txt,msg,done)}
+
+/* navigation */
+function show(n,scroll){
+ S.step=Math.max(0,Math.min(N-1,n));S.visited[S.step]=true;
+ $$('[data-screen]').forEach(el=>{el.hidden=+el.dataset.screen!==S.step});
+ $$('[data-go]').forEach(b=>{const i=+b.dataset.go;b.classList.toggle('current',i===S.step);b.classList.toggle('done',i!==S.step&&S.visited[i]);
+  if(i===S.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.setAttribute('aria-label','שלב '+(i+1)+': '+STEP_TITLES[i])});
+ $('#stepNow').textContent='שלב '+(S.step+1)+' מתוך '+N+' · '+STEP_TITLES[S.step];
+ $('#prev').disabled=S.step===0;$('#next').disabled=S.step===N-1;$('#next').textContent=S.step===N-1?'סוף השיעור':'הבא ←';
+ if(S.step===2)renderPrompt();if(S.step===4){renderReady();renderProduct()}
+ save();
+ if(scroll!==false){try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}}
+}
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.go)));
+$('#prev').addEventListener('click',()=>show(S.step-1));
+$('#next').addEventListener('click',()=>show(S.step+1));
+let armed=false,rt;
+$('#reset').addEventListener('click',()=>{const b=$('#reset');
+ if(!armed){armed=true;b.textContent='לחצו שוב כדי למחוק את כל העבודה';clearTimeout(rt);rt=setTimeout(()=>{armed=false;b.textContent='התחלה מחדש'},4000);return}
+ armed=false;b.textContent='התחלה מחדש';S=fresh();save();loadFields();renderAll();show(0);toast('השיעור אופס')});
+
+/* briefing helpers */
+function mcBind(boxId,data,key,fbId,after){
+ $('#'+boxId).innerHTML=data.map((o,k)=>'<button class="opt" data-k="'+k+'" aria-pressed="false">'+o.t+'</button>').join('');
+ $$('#'+boxId+' [data-k]').forEach(b=>b.addEventListener('click',()=>{S[key]=+b.dataset.k;save();render()}));
+ function render(){const a=S[key];
+  $$('#'+boxId+' [data-k]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===a)));
+  const fb=$('#'+fbId);fb.hidden=a==null;if(a!=null){const o=data[a];fb.innerHTML='<b class="'+(o.ok?'':'diff')+'">'+(o.ok?'נכון.':'יש תשובה מדויקת יותר.')+'</b> '+o.why}
+  if(after)after(a)}
+ return render}
+function sortBind(boxId,data,labels,key,prefix,after){
+ $('#'+boxId).innerHTML=data.map((r,i)=>'<div class="sort-row"><div class="sort-top"><span id="'+prefix+i+'">'+r.t+'</span><div class="seg" role="group" aria-labelledby="'+prefix+i+'">'+
+  labels.map((l,v)=>'<button data-'+prefix+'="'+i+'" data-v="'+v+'" aria-pressed="false">'+l+'</button>').join('')+'</div></div><p class="fb" id="'+prefix+'f'+i+'" hidden></p></div>').join('');
+ $$('#'+boxId+' [data-'+prefix+']').forEach(b=>b.addEventListener('click',()=>{S[key][+b.dataset[prefix]]=+b.dataset.v;save();render()}));
+ function render(){let done=0;
+  data.forEach((r,i)=>{const v=has(S[key],i)?+S[key][i]:null;
+   $$('#'+boxId+' [data-'+prefix+'="'+i+'"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));
+   const fb=$('#'+prefix+'f'+i);fb.hidden=v===null;
+   if(v!==null){done++;const ok=v===r.a;fb.innerHTML='<b class="'+(ok?'':'diff')+'">'+(ok?'נכון.':'התשובה שלנו: '+labels[r.a]+'.')+'</b> '+r.why}});
+  if(after)after(done===data.length)}
+ return render}
+const renderOpen=mcBind('openOpts',OPEN,'open','openFb',a=>{$('#openDone').hidden=a==null;$('#openThesis').hidden=a==null});
+$('#cycle6').innerHTML=CYCLE.map((c,i)=>'<div class="mv"><span class="n">'+(i+1)+'</span><b>'+c[0]+'</b><span>'+c[1]+'</span></div>').join('');
+const renderSrcMc=mcBind('srcOpts',SRC,'src','srcFb',a=>{$('#srcDone').hidden=a==null});
+const renderSort=sortBind('sort',SORT,SORT_LBL,'sort','so',all=>{$('#sortDone').hidden=!all});
+const renderCross=sortBind('cross',CROSS,CROSS_LBL,'cross','cx',all=>{$('#crossDone').hidden=!all});
+const renderAiChk=mcBind('aiOpts',AICHK,'aichk','aiFb',a=>{$('#aiDone').hidden=a==null;$('#golden').hidden=a==null});
+
+/* step 1 */
+$('#grade').innerHTML=GRADES.map((g,i)=>'<button class="chip" data-grade="'+i+'" aria-pressed="false">'+g+'</button>').join('');
+$$('[data-grade]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.grade;S.grade=S.grade===i?null:i;save();renderGrade()}));
+function renderGrade(){$$('[data-grade]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.grade===S.grade)))}
+function renderStations(){const box=$('#stationChips');
+ box.innerHTML=S.stations.length?S.stations.map((t,i)=>'<button class="chip" data-stc="'+i+'" aria-pressed="'+(tr(S.station)===t)+'">'+esc(t)+'</button>').join(''):'<span class="hint">התחנות מההגשה של שיעור 7 יופיעו כאן אחרי המילוי האוטומטי. אפשר גם לכתוב את שם התחנה בשדה.</span>';
+ $$('[data-stc]').forEach(b=>b.addEventListener('click',()=>{S.station=S.stations[+b.dataset.stc];$('#station').value=S.station;save();renderStations()}))}
+function rqMsg(q){q=tr(q);if(!q)return ['',''];
+ if(/^(מהו|מהי|מהם|מהן|מה היה|מה היו|מתי|מי |מיהו|מיהי|איפה|היכן|כמה|באיזו שנה)/.test(q))return ['diff','שאלה כזו מחייבת בעיקר איתור של תשובה אחת. נסו לנסח שאלה שמחייבת השוואה, הסבר או הסקה: כיצד…? מדוע…? באיזו מידה…? מה ההבדל בין…?'];
+ if(/^(כיצד|איך|מדוע|למה|באיזו מידה|באילו דרכים|מה ההבדל|מה הקשר|האם .*(ומדוע|ובאיזו|וכיצד))/.test(q))return ['ok','✓ שאלה שמזמינה הסבר, השוואה או הסקת מסקנות.'];
+ return ['','בדקו: האם השאלה מחייבת השוואה, הסבר או הסקה, ולא רק איתור של תשובה אחת?']}
+function renderRq(){const [c,m]=rqMsg(S.rq),p=$('#rqCheck');p.className='qcheck '+c;p.textContent=m}
+/* reads the submission text that lesson 7's copy button creates */
+function parseL7(txt){
+ const lines=String(txt).split(/\r?\n/).map(l=>l.replace(/‏|‎/g,'').trim()).filter(Boolean);
+ const p={stations:[]};let m;
+ if(!lines.some(l=>/^הכיתה העצמאית שבניתי/.test(l)||/^נושא ב־?Classroom:/.test(l)))return p;
+ for(const l of lines){
+  if((m=l.match(/^נושא ב־?Classroom:\s*(.+)$/)))p.topic=m[1].replace(/\s*–\s*מסלול למידה עצמאי\s*$/,'').trim();
+  else if((m=l.match(/^הקישור לכיתה:\s*(\S+)/))&&/^https?:/.test(m[1]))p.link=m[1];
+  else if((m=l.match(/^\d+\.\s+(.+?)\s+\((?:חומר|משימה)/)))p.stations.push(m[1].trim());
+  else if(!p.goal&&(m=l.match(/קראו את מטרת הלמידה:\s*(.+?)\.\s*עברו על מפת המסלול/)))p.goal=m[1].trim();
+ }
+ return p}
+$('#parseBtn').addEventListener('click',()=>{
+ if(!tr(S.pasted)){toast('הדביקו קודם את ההגשה משיעור 7');$('#pasted').focus();return}
+ const p=parseL7(S.pasted),parts=[];
+ if(p.topic){S.topic=p.topic;parts.push('נושא')}if(p.goal){S.goal=p.goal;parts.push('מטרה')}
+ if(p.stations.length){S.stations=p.stations;parts.push(p.stations.length+' תחנות');const r=p.stations.find(t=>/חוקר|חקר/.test(t))||p.stations.find(t=>/^0[1-3]/.test(t));if(r&&!tr(S.station))S.station=r}
+ if(p.link&&!tr(S.stationLink))S.stationLink=p.link;
+ save();loadFields();renderStations();
+ const fb=$('#parseFb');fb.hidden=false;
+ fb.innerHTML=parts.length?'<b>✓ ההגשה נטענה.</b> מולאו: '+parts.join(', ')+'. בחרו את התחנה לפעילות החקר, ובדקו את השדות.':'<b class="diff">הטקסט לא זוהה.</b> ודאו שהדבקתם את הטקסט שהעתקתם באפליקציה של שיעור 7 והגשתם ב־Classroom, כפי שהוא ובלי שינויים. אפשר גם למלא את השדות ידנית.'});
+$('#exampleBtn').addEventListener('click',()=>{const e=JSON.parse(JSON.stringify(EXAMPLE));
+ ['subject','grade','topic','goal','station','rq','identify','aiAsk','claim','concl'].forEach(k=>{S[k]=e[k]});S.sources=e.sources;
+ S.stations=['00 | מתחילים כאן','01 | מבררים – מה השתנה בחברה?','02 | חוקרים – בוחנים עדויות','03 | מסיקים – מה למדנו?'];
+ sane();save();loadFields();renderAll();const fb=$('#parseFb');fb.hidden=false;fb.innerHTML='<b>✓ הדוגמה נטענה.</b> שימו לב: המקורות בדוגמה מסומנים ״להשלמה״. בגרסה לתלמידים מצרפים מקורות אמיתיים עם פרטים מלאים וקישורים.'});
+
+/* step 2: sources */
+const SL=['א׳','ב׳','ג׳','ד׳'];
+function renderSources(){
+ $('#sources').innerHTML=S.sources.map((s,i)=>'<div class="src"><div class="src-head"><span class="tag">מקור '+SL[i]+'</span><input type="text" data-sf="'+i+'" data-k="title" maxlength="200" value="'+esc(s.title)+'" placeholder="שם המקור" aria-label="שם מקור '+SL[i]+'">'+
+  (S.sources.length>2?'<button class="del" data-delsrc="'+i+'" aria-label="מחיקת מקור '+SL[i]+'">×</button>':'')+'</div><div class="src-body"><div class="grid2">'+
+  '<input type="text" data-sf="'+i+'" data-k="who" maxlength="160" value="'+esc(s.who)+'" placeholder="מי פרסם או כתב" aria-label="מי פרסם את מקור '+SL[i]+'">'+
+  '<input type="text" data-sf="'+i+'" data-k="when" maxlength="160" value="'+esc(s.when)+'" placeholder="מתי ובאיזה הקשר" aria-label="מתי פורסם מקור '+SL[i]+'"></div>'+
+  '<input type="text" data-sf="'+i+'" data-k="link" maxlength="400" dir="ltr" value="'+esc(s.link)+'" placeholder="קישור או פרטי זיהוי" aria-label="קישור למקור '+SL[i]+'">'+
+  '<textarea data-sf="'+i+'" data-k="what" maxlength="500" placeholder="מה יש במקור שקשור לשאלת החקר?" aria-label="תוכן מקור '+SL[i]+'">'+esc(s.what)+'</textarea>'+
+  '<div class="src-checks">'+SRC_Q.map((q,k)=>'<button class="checkrow" data-sq="'+i+'" data-k="'+k+'" aria-pressed="'+(!!s.q[k])+'"><span class="box" aria-hidden="true">✓</span><span>'+q+'</span></button>').join('')+'</div></div></div>').join('');
+ $$('#sources [data-sf]').forEach(el=>el.addEventListener('input',()=>{S.sources[+el.dataset.sf][el.dataset.k]=el.value;save()}));
+ $$('#sources [data-sq]').forEach(b=>b.addEventListener('click',()=>{const s=S.sources[+b.dataset.sq],k=+b.dataset.k;s.q[k]=!s.q[k];save();b.setAttribute('aria-pressed',String(!!s.q[k]))}));
+ $$('#sources [data-delsrc]').forEach(b=>b.addEventListener('click',()=>{S.sources.splice(+b.dataset.delsrc,1);save();renderSources()}));
+ $('#addSrc').disabled=S.sources.length>=4}
+$('#addSrc').addEventListener('click',()=>{if(S.sources.length<4){S.sources.push(blankSrc());save();renderSources()}});
+$('#indep').innerHTML=INDEP.map((t,i)=>'<button class="chip" data-ind="'+i+'" aria-pressed="false">'+t+'</button>').join('');
+$$('[data-ind]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.ind;S.indep=S.indep===i?null:i;save();renderIndep()}));
+function renderIndep(){$$('[data-ind]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.ind===S.indep)))}
+
+/* step 3 */
+const F=v=>tr(v)||'[השלם]';
+const srcLine=s=>[tr(s.title),tr(s.who),tr(s.when),tr(s.link)].filter(Boolean).join(' · ')+(tr(s.what)?' – '+tr(s.what):'');
+const srcsF=()=>S.sources.filter(s=>tr(s.title)||tr(s.link)||tr(s.what));
+function prompt1(){const s=S.sources;
+ return 'פעל כמומחה לפדגוגיה, לחקר עצמאי, לאוריינות מידע ולשילוב אחראי של בינה מלאכותית בהוראה בתיכון.\n\nאני מורה המעוניין לפתח פעילות חקר עצמאית המבוססת על לפחות שני מקורות מידע ועל שימוש מושכל ב־AI.\n\nפרטי הפעילות:\n\n'+
+ '- תחום הדעת: '+F(S.subject)+'\n- שכבת הגיל: '+(S.grade!=null?'כיתה '+GRADES[S.grade]:'[השלם]')+'\n- נושא מסלול הלמידה: '+F(S.topic)+'\n- מטרת הלמידה: '+F(S.goal)+'\n- שאלת החקר: '+F(S.rq)+
+ s.map((x,i)=>'\n- מקור '+SL[i]+': '+(srcLine(x)||'[הדבק פרטים, קישור או קטע מקור]')).join('')+
+ '\n\nהמשימה שלך:\n\nעזור לי לתכנן פעילות חקר לתלמידים שבה הם יידרשו:\n\n1. להבין את שאלת החקר ולבחון את המקורות.\n2. לזהות מידע רלוונטי בכל מקור.\n3. להשוות את המקורות ולזהות הסכמות, הבדלים או סתירות.\n4. להציג לכלי AI שאלה הנוגעת לחקר.\n5. לבחור טענה מתשובת ה־AI ולבדוק אם היא נתמכת במקורות.\n6. להסיק מסקנה מנומקת המבוססת על ראיות מתוך המקורות.\n\n'+
+ 'דרישות לתכנון:\n\n- נסח הוראות ברורות בשפה המתאימה לתלמידי תיכון.\n- הצע שאלות המצריכות חשיבה, השוואה ונימוק.\n- הכן טבלת תיעוד ראיות שתכלול: טענה, מקור, מיקום הראיה והסבר הקשר בין הראיה לטענה.\n- שלב שאלות בקרה עצמית לאורך החקר.\n- ודא שהתלמידים מחויבים להסביר במילותיהם את המסקנה.\n- אל תספק לתלמידים מסקנה מוכנה או תשובה מלאה לשאלת החקר.\n- אל תמציא ציטוטים, נתונים, מקורות או כתובות אינטרנט.\n- אם אין לך גישה למקור או שאין די מידע, ציין זאת במפורש ובקש השלמה.\n- הבחן בין מידע המופיע במקור, פרשנות אפשרית ומסקנה.\n- אם המקורות אינם מספיקים לתמיכה במסקנה, הצע איזו ראיה נוספת דרושה.\n\n'+
+ 'בסיום הצג:\n\nא. הוראות לפעילות החקר.\nב. שאלות להשוואת המקורות.\nג. משימה לבדיקת טענה של AI.\nד. טבלת תיעוד ראיות.\nה. מדדי הצלחה קצרים וברורים.\n\nזכור: התלמיד צריך לבצע את פעולות החקר, הבדיקה וההסקה בעצמו. הבינה המלאכותית היא כלי עזר לחשיבה, לא מקור סמכות ולא תחליף לראיות.'}
+function renderPrompt(){const p=prompt1();$('#promptBox').textContent=p;const n=(p.match(/\[השלם\]|\[הדבק/g)||[]).length;
+ $('#missingNote').textContent=n?'חסרים '+n+' פרטים. אפשר להשלים אותם בשלבים 1 ו־2.':'כל הפרטים מולאו.'}
+$('#copyPrompt').addEventListener('click',()=>copyText(prompt1(),'הפרומפט הועתק. הדביקו אותו בכלי הבינה'));
+function listBind(boxId,key,max,ph,addId){
+ function render(){
+  $('#'+boxId).innerHTML=S[key].map((c,i)=>'<div class="lrow two"><span class="no" aria-hidden="true">'+(i+1)+'</span><input type="text" data-l="'+key+'" data-i="'+i+'" maxlength="300" value="'+esc(c)+'" placeholder="'+esc(ph)+'" aria-label="'+(i+1)+'">'+
+   (S[key].length>1?'<button class="del" data-dell="'+key+'" data-i="'+i+'" aria-label="מחיקה">×</button>':'<span></span>')+'</div>').join('');
+  $$('#'+boxId+' [data-l]').forEach(el=>el.addEventListener('input',()=>{S[key][+el.dataset.i]=el.value;save()}));
+  $$('#'+boxId+' [data-dell]').forEach(b=>b.addEventListener('click',()=>{S[key].splice(+b.dataset.i,1);save();render()}));
+  $('#'+addId).disabled=S[key].length>=max}
+ $('#'+addId).addEventListener('click',()=>{if(S[key].length<max){S[key].push('');save();render();const l=$$('#'+boxId+' [data-l]');l[l.length-1].focus()}});
+ return render}
+const renderCmp=listBind('cmpList','cmp',6,'שאלה שמחייבת השוואה או נימוק','addCmp');
+const renderCrits=listBind('critList','crits',8,'בסיום החקר אוכל לומר…','addCrit');
+
+/* step 4: evidence table */
+function renderEvid(){
+ $('#evid').innerHTML='<thead><tr>'+EV_COLS.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+S.rows.map((r,i)=>'<tr>'+r.map((c,j)=>'<td><input type="text" data-ev="'+i+'" data-j="'+j+'" maxlength="160" value="'+esc(c)+'" aria-label="'+EV_COLS[j]+', שורה '+(i+1)+'"></td>').join('')+'</tr>').join('')+'</tbody>';
+ $$('#evid [data-ev]').forEach(el=>el.addEventListener('input',()=>{S.rows[+el.dataset.ev][+el.dataset.j]=el.value;save()}));
+ $('#addRow').disabled=S.rows.length>=8;$('#delRow').disabled=S.rows.length<=2}
+$('#addRow').addEventListener('click',()=>{if(S.rows.length<8){S.rows.push(['טענה '+(S.rows.length+1),'','','']);save();renderEvid()}});
+$('#delRow').addEventListener('click',()=>{if(S.rows.length>2){S.rows.pop();save();renderEvid()}});
+
+/* step 5 */
+const cmpF=()=>S.cmp.map(tr).filter(Boolean),critsF=()=>S.crits.map(tr).filter(Boolean);
+const READY=[
+ {t:'שאלת החקר מחייבת חשיבה והסקת מסקנות, ולא רק איתור מידע.',chk:()=>!!tr(S.rq)&&rqMsg(S.rq)[0]!=='diff',go:0},
+ {t:'צירפתי לפחות שני מקורות מזוהים, מתאימים ומהימנים.',chk:()=>S.sources.filter(s=>tr(s.title)&&!/^להשלמה/.test(tr(s.title))&&(tr(s.link)||tr(s.who))).length>=2,go:1},
+ {t:'התלמידים נדרשים להשוות בין המקורות ולתעד ראיות.',chk:()=>cmpF().length>0&&S.rows.length>=2,go:2},
+ {t:'הפעילות כוללת בדיקה של טענה שהציג AI.',chk:()=>!!tr(S.claim)||!!tr(S.aiAsk),go:2},
+ {t:'התלמידים נדרשים לנסח מסקנה עצמאית ומנומקת.',chk:()=>!!tr(S.concl),go:3},
+ {t:'קיימות הוראות ברורות, מדדי הצלחה וכלי לתיעוד הראיות.',chk:()=>!!tr(S.identify)&&critsF().length>0,go:3}
+];
+function renderReady(){let n=0;
+ $('#ready').innerHTML=READY.map((r,i)=>{const on=!!S.ready[i];if(on)n++;const miss=!r.chk();
+  return '<button class="checkrow" data-ready="'+i+'" aria-pressed="'+on+'"><span class="box" aria-hidden="true">✓</span><span>'+r.t+(miss?'<span class="missing">נראה שחסר משהו בשלב '+(r.go+1)+'</span>':'')+'</span></button>'}).join('');
+ $('#readyCount').textContent=n+'/'+READY.length;
+ $$('[data-ready]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.ready;S.ready[i]=!S.ready[i];save();renderReady()}))}
+const VERD='תומכים בה · תומכים חלקית · סותרים אותה · לא מאפשרים להכריע';
+function model(){return {
+ head:'פעילות חקר: '+(tr(S.topic)||'נושא המסלול'),rq:tr(S.rq),goal:tr(S.goal),station:tr(S.station),
+ s1:{t:'שלב 1 · קוראים ובוחנים את המקורות',srcs:srcsF().map((s,i)=>'מקור '+SL[i]+': '+srcLine(s)),txt:tr(S.identify)},
+ s2:{t:'שלב 2 · משווים בין המקורות',qs:cmpF()},
+ s3:{t:'שלב 3 · בודקים טענה בעזרת AI',txt:[tr(S.aiTool)?'השתמשו בכלי: '+tr(S.aiTool)+'.':'השתמשו בכלי AI המאושר במוסד.',tr(S.aiAsk)?'שאלו את הכלי: ״'+tr(S.aiAsk)+'״':'שאלו את הכלי שאלה הנוגעת לשאלת החקר.','בחרו טענה אחת מהתשובה, ובדקו אותה מול המקורות. האם המקורות: '+VERD+'? נמקו בראיות מדויקות.'].concat(tr(S.claim)?['טענה לדוגמה לתרגול: ״'+tr(S.claim).replace(/^״|״$/g,'')+'״']:[])},
+ s4:{t:'שלב 4 · מסיקים מסקנה עצמאית',txt:tr(S.concl)},
+ rows:S.rows,crits:critsF()}}
+function renderProduct(){const m=model(),miss=(t,go)=>'<p class="miss">○ '+t+' · <button class="jump" data-jump="'+go+'">השלימו בשלב '+(go+1)+'</button></p>';
+ let h='<div class="ph-head"><h3>'+esc(m.head)+'</h3><p class="hint">'+(m.station?'בתחנה: '+esc(m.station):'התחנה טרם נבחרה')+'</p></div>';
+ h+='<div class="psec"><h4>שאלת החקר</h4>'+(m.rq?'<p><b>'+esc(m.rq)+'</b></p>':miss('חסרה שאלת חקר',0))+(m.goal?'<p class="hint">מטרת הלמידה: '+esc(m.goal)+'</p>':'')+'</div>';
+ h+='<div class="psec"><h4>'+m.s1.t+'</h4>'+(m.s1.srcs.length?'<ul>'+m.s1.srcs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':miss('אין מקורות',1))+(m.s1.txt?'<p>'+esc(m.s1.txt)+'</p>':'')+'</div>';
+ h+='<div class="psec"><h4>'+m.s2.t+'</h4>'+(m.s2.qs.length?'<ul>'+m.s2.qs.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ul>':miss('אין שאלות השוואה',2))+'</div>';
+ h+='<div class="psec"><h4>'+m.s3.t+'</h4>'+m.s3.txt.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>';
+ h+='<div class="psec"><h4>'+m.s4.t+'</h4>'+(m.s4.txt?'<p>'+esc(m.s4.txt)+'</p>':miss('חסרה תבנית למסקנה',3))+'</div>';
+ h+='<div class="psec"><h4>טבלת תיעוד הראיות</h4><div class="table-scroll"><table class="pt"><thead><tr>'+EV_COLS.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+m.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>';
+ h+='<div class="psec"><h4>מדדי ההצלחה: בסיום החקר אוכל לומר</h4>'+(m.crits.length?'<ul>'+m.crits.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>':miss('חסרים מדדי הצלחה',3))+'</div>';
+ $('#product').innerHTML=h;$$('[data-jump]').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.jump)));$('#copyFallback').hidden=true}
+function prodPlain(){const m=model(),L=[m.head];if(m.station)L.push('בתחנה: '+m.station);if(tr(S.stationLink))L.push('קישור ב־Classroom: '+tr(S.stationLink));
+ L.push('','שאלת החקר: '+(m.rq||'(לא נכתבה)'));if(m.goal)L.push('מטרת הלמידה: '+m.goal);
+ L.push('',m.s1.t);m.s1.srcs.forEach(x=>L.push('• '+x));if(m.s1.txt)L.push(m.s1.txt);
+ L.push('',m.s2.t);m.s2.qs.forEach(q=>L.push('• '+q));L.push('',m.s3.t);m.s3.txt.forEach(t=>L.push(t));L.push('',m.s4.t,m.s4.txt||'(לא נכתבה)');
+ L.push('','טבלת תיעוד הראיות',EV_COLS.join(' | '));m.rows.forEach(r=>L.push(r.join(' | ')));L.push('','מדדי ההצלחה: בסיום החקר אוכל לומר');m.crits.forEach(c=>L.push('• '+c));return L.join('\n')}
+function prodHtml(){const m=model(),td='border:1px solid #999;padding:6px;text-align:right;vertical-align:top;',para=s=>esc(s).replace(/\n/g,'<br>');
+ let h='<div dir="rtl"><h2>'+esc(m.head)+'</h2>'+(m.station?'<p>בתחנה: '+esc(m.station)+'</p>':'')+(tr(S.stationLink)?'<p>קישור ב־Classroom: '+esc(tr(S.stationLink))+'</p>':'');
+ h+='<p><b>שאלת החקר:</b> '+esc(m.rq)+'</p>'+(m.goal?'<p><b>מטרת הלמידה:</b> '+esc(m.goal)+'</p>':'');
+ h+='<h3>'+m.s1.t+'</h3><ul>'+m.s1.srcs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(m.s1.txt?'<p>'+para(m.s1.txt)+'</p>':'');
+ h+='<h3>'+m.s2.t+'</h3><ul>'+m.s2.qs.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ul><h3>'+m.s3.t+'</h3>'+m.s3.txt.map(t=>'<p>'+esc(t)+'</p>').join('');
+ h+='<h3>'+m.s4.t+'</h3><p>'+para(m.s4.txt)+'</p><h3>טבלת תיעוד הראיות</h3><table dir="rtl" style="border-collapse:collapse;width:100%"><tr>'+EV_COLS.map(c=>'<th style="'+td+'background:#fbeadb">'+c+'</th>').join('')+'</tr>'+m.rows.map(r=>'<tr>'+r.map(c=>'<td style="'+td+'">'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>';
+ h+='<h3>מדדי ההצלחה: בסיום החקר אוכל לומר</h3><ul>'+m.crits.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>';return h}
+$('#copyProd').addEventListener('click',()=>copyRich(prodHtml(),prodPlain(),'הפעילות הועתקה',()=>{$('#copiedProd').hidden=false}));
+$('#copyRefl').addEventListener('click',()=>{if(!tr(S.reflection)){toast('כתבו קודם את הרפלקציה');$('#reflection').focus();return}copyText(tr(S.reflection),'הרפלקציה הועתקה',()=>{$('#copiedRefl').hidden=false})});
+
+/* fields */
+const FIELDS=['pasted','subject','topic','goal','station','rq','identify','aiTool','aiAsk','claim','concl','stationLink','reflection'];
+FIELDS.forEach(id=>$('#'+id).addEventListener('input',e=>{S[id]=e.target.value;save();if(id==='rq')renderRq();if(id==='station')renderStations()}));
+function loadFields(){FIELDS.forEach(id=>{$('#'+id).value=S[id]||''});$('#copiedProd').hidden=true;$('#copiedRefl').hidden=true}
+
+function renderAll(){renderOpen();renderSrcMc();renderSort();renderCross();renderAiChk();renderGrade();renderStations();renderRq();renderSources();renderIndep();renderPrompt();renderCmp();renderCrits();renderEvid();renderReady();renderProduct()}
+loadFields();renderAll();show(S.step,false);
+}
+</script>
+</body>
+</html>
